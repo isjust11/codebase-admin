@@ -27,6 +27,14 @@ export class CreateSubscriptionPlanDto {
   descriptionEn?: string;
 
   @IsOptional()
+  @IsString()
+  features?: string;
+
+  @IsOptional()
+  @IsString()
+  featuresEn?: string;
+
+  @IsOptional()
   @IsNumber()
   @Min(0)
   storageLimitBytes?: number;
@@ -42,6 +50,16 @@ export class CreateSubscriptionPlanDto {
   convertLimitPerPeriod?: number;
 
   @IsOptional()
+  @IsNumber()
+  @Min(0)
+  shareLimitPerPeriod?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  downloadLimitPerPeriod?: number;
+
+  @IsOptional()
   @IsString()
   periodType?: string;
 
@@ -49,6 +67,19 @@ export class CreateSubscriptionPlanDto {
   @IsNumber()
   @Min(0)
   price?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  discountPrice?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isLifetime?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isPopular?: boolean;
 
   @IsOptional()
   @IsNumber()
@@ -77,6 +108,14 @@ export class UpdateSubscriptionPlanDto {
   descriptionEn?: string;
 
   @IsOptional()
+  @IsString()
+  features?: string;
+
+  @IsOptional()
+  @IsString()
+  featuresEn?: string;
+
+  @IsOptional()
   @IsNumber()
   @Min(0)
   storageLimitBytes?: number;
@@ -92,6 +131,16 @@ export class UpdateSubscriptionPlanDto {
   convertLimitPerPeriod?: number;
 
   @IsOptional()
+  @IsNumber()
+  @Min(0)
+  shareLimitPerPeriod?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  downloadLimitPerPeriod?: number;
+
+  @IsOptional()
   @IsString()
   periodType?: string;
 
@@ -99,6 +148,19 @@ export class UpdateSubscriptionPlanDto {
   @IsNumber()
   @Min(0)
   price?: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  discountPrice?: number;
+
+  @IsOptional()
+  @IsBoolean()
+  isLifetime?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isPopular?: boolean;
 
   @IsOptional()
   @IsNumber()

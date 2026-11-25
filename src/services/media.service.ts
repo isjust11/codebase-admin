@@ -21,12 +21,13 @@ export const ALLOWED_SYSTEM_SUBFOLDERS = [
   'banners',
   'placeholders',
   'general',
+  'music',
 ] as const;
 export type SystemSubfolder = (typeof ALLOWED_SYSTEM_SUBFOLDERS)[number];
 
 /**
  * Loại file được phép cho system asset. Cho thêm svg/json so với upload thường
- * vì admin cần upload các icon vector cho category.
+ * vì admin cần upload các icon vector cho category; `music` cho thư viện nhạc.
  */
 const ALLOWED_SYSTEM_EXTENSIONS = [
   'svg',
@@ -36,6 +37,12 @@ const ALLOWED_SYSTEM_EXTENSIONS = [
   'webp',
   'gif',
   'json',
+  'mp3',
+  'wav',
+  'm4a',
+  'aac',
+  'ogg',
+  'flac',
 ];
 
 @Injectable()

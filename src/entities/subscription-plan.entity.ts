@@ -35,6 +35,18 @@ export class SubscriptionPlan {
   @Column({ type: 'text', nullable: true,  })
   descriptionEn: string;
 
+  /** Quyền lợi hiển thị trên bảng giá (mỗi dòng một mục, tiếng Việt) */
+  @Column({ type: 'text', nullable: true })
+  features: string;
+
+  /** Quyền lợi bảng giá (tiếng Anh) */
+  @Column({ type: 'text', nullable: true })
+  featuresEn: string;
+
+  /** Đánh dấu gói nổi bật trên landing */
+  @Column({ type: 'boolean', default: false })
+  isPopular: boolean;
+
   /** Dung lượng lưu trữ (bytes). VD: 1GB = 1_073_741_824 */
   @Column({ type: 'bigint', default: 0 })
   storageLimitBytes: string;

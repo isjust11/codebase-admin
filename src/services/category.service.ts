@@ -26,7 +26,8 @@ export class CategoryService {
     categoryTypeCode: string,
     sortBy?: string,
     sortType?: 'ASC' | 'DESC',
-    locale: SupportedLocale = 'vi'
+    locale: SupportedLocale = 'vi',
+    activeOnly = false,
   ): Promise<Category[]> {
     const categoryType = await this.categoryTypeRepository.findOne({
       where: { code: categoryTypeCode }
@@ -41,6 +42,10 @@ export class CategoryService {
       .leftJoinAndSelect('category.type', 'type')
       .leftJoinAndSelect('category.parent', 'parent')
       .where('category.categoryTypeId = :categoryTypeId', { categoryTypeId: categoryType.id });
+
+    if (activeOnly) {
+      queryBuilder.andWhere('category.isActive = :isActive', { isActive: true });
+    }
 
     const sortDirection: 'ASC' | 'DESC' = (sortType?.toUpperCase() === 'DESC') ? 'DESC' : 'ASC';
 
@@ -72,6 +77,22 @@ export class CategoryService {
     queryBuilder.orderBy(orderColumn, sortDirection);
 
     return queryBuilder.getMany();
+  }
+
+  /** Public catalog tabs / selects — active categories only, lean payload. */
+  async findPublicByCategoryTypeCode(categoryTypeCode: string): Promise<
+    Array<{ id: number; code: string; name: string; nameEN?: string; color?: string; image?: string; sortOrder?: number }>
+  > {
+    const rows = await this.findByCategoryTypeCode(categoryTypeCode, 'sortOrder', 'ASC', 'vi', true);
+    return rows.map((c) => ({
+      id: c.id,
+      code: c.code,
+      name: c.name,
+      nameEN: c.nameEN,
+      color: c.color,
+      image: c.image,
+      sortOrder: c.sortOrder,
+    }));
   }
 
   async findTreeByCategoryTypeCode(

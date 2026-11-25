@@ -55,6 +55,8 @@ import { EventModule } from './modules/event.module';
 import { ContactModule } from './modules/contact.module';
 import { InviteEffect } from './entities/invite-effect.entity';
 import { InviteEffectModule } from './modules/invite-effect.module';
+import { MusicLibraryTrack } from './entities/music-library-track.entity';
+import { MusicLibraryModule } from './modules/music-library.module';
 
 @Module({
   imports: [
@@ -102,6 +104,7 @@ import { InviteEffectModule } from './modules/invite-effect.module';
         Contact,
         Wish,
         InviteEffect,
+        MusicLibraryTrack,
       ],
       // synchronize: auto-update schema from entities (dev only).
       // migrationsRun: runs migrations on startup — InitialSchema runs before SeedsCommonData.
@@ -146,6 +149,7 @@ import { InviteEffectModule } from './modules/invite-effect.module';
     EventModule,
     ContactModule,
     InviteEffectModule,
+    MusicLibraryModule,
   ],
   controllers: [FcmController, DeepLinkController, HomeController],
 })

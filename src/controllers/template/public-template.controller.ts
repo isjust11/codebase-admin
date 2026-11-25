@@ -19,8 +19,8 @@ export class PublicTemplateController extends BaseController {
   @Get()
   async list(@Query('type') type: string, @Res() res: Response) {
     try {
-      const valid = Object.values(TemplateType).includes(type as TemplateType) ? (type as TemplateType) : undefined;
-      return res.status(200).json(await this.templateService.publicList(valid));
+      const valid = type?.trim() ? type.trim().toUpperCase() : undefined;
+      return res.status(200).json(await this.templateService.publicList(valid as TemplateType | undefined));
     } catch (error) {
       return this.error(res, error);
     }

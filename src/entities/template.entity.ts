@@ -21,8 +21,9 @@ export class Template {
   @Column({ length: 255, unique: true })
   slug: string;
 
+  /** Category code from TEMPLATE_TYPE (WEDDING, EVENT, …). */
   @Column({ type: 'varchar', length: 32, default: TemplateType.EVENT })
-  type: TemplateType;
+  type: string;
 
   @Column({ length: 512, nullable: true })
   thumbnailUrl?: string;

@@ -1,5 +1,4 @@
 import { ValidateNested, IsString, IsOptional, IsBoolean, IsArray, IsEnum, IsObject, ValidateIf } from 'class-validator';
-import { TemplateType } from '../enums/template-type.enum';
 import { TemplateEditorMode } from '../enums/template-editor-mode.enum';
 
 
@@ -14,9 +13,10 @@ export class TemplateDto {
   @IsString()
   slug?: string;
 
+  /** Category code from TEMPLATE_TYPE (e.g. WEDDING); kept as free string so admin can add types. */
   @IsOptional()
-  @IsEnum(TemplateType)
-  type?: TemplateType;
+  @IsString()
+  type?: string;
 
   @IsOptional()
   @IsString()

@@ -14,7 +14,6 @@ import {
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { EventStatus } from '../enums/event-status.enum';
-import { TemplateType } from '../enums/template-type.enum';
 import { EventMediaType } from '../entities/event-media.entity';
 
 export class EventDto {
@@ -28,9 +27,10 @@ export class EventDto {
   @IsString()
   slug?: string;
 
+  /** Category code from TEMPLATE_TYPE (e.g. WEDDING). */
   @IsOptional()
-  @IsEnum(TemplateType)
-  type?: TemplateType;
+  @IsString()
+  type?: string;
 
   @IsOptional()
   templateId?: any;

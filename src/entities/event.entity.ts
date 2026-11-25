@@ -32,8 +32,9 @@ export class Event {
   @Column({ length: 255 })
   title: string;
 
+  /** Category code from TEMPLATE_TYPE (WEDDING, EVENT, …). */
   @Column({ type: 'varchar', length: 32, default: TemplateType.EVENT })
-  type: TemplateType;
+  type: string;
 
   @Column({ type: 'timestamp', nullable: true })
   eventDate?: Date;
