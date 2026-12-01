@@ -218,9 +218,10 @@ export class TemplateService {
     return { deleted: true };
   }
 
+  /** Catalog demo on invite host (`/template/:slug`), not a published event invite. */
   private getReactInviteUrl(slug: string): string {
-    const host = process.env.REACT_APP_URL || 'https://eventlab.app';
-    return `${host}/invite/${slug}`;
+    const host = (process.env.REACT_TEMPLATE_HOST_URL || 'http://localhost:3000').replace(/\/$/, '');
+    return `${host}/template/${encodeURIComponent(slug)}`;
   }
 
   catalogMeta() {
@@ -280,7 +281,30 @@ export class TemplateService {
       throw new NotFoundException(getMessages(locale).eventlab.templateNotFound);
     }
     const template = this.normalize(entity);
-    return { templateId: template.slug, title: template.name, data: template.data || {} };
+    return {
+      templateId: template.slug,
+      title: template.name,
+      // Invite host / templates expect plain slot values, not admin `{ type, value }` wrappers.
+      data: this.flattenPublicData(template.data || {}),
+    };
+  }
+
+  /** Unwrap admin slot objects to plain values for public invite/demo consumers. */
+  private flattenPublicData(data: Record<string, any>): Record<string, any> {
+    const out: Record<string, any> = {};
+    for (const [key, raw] of Object.entries(data || {})) {
+      if (
+        raw &&
+        typeof raw === 'object' &&
+        !Array.isArray(raw) &&
+        ('value' in raw || 'type' in raw)
+      ) {
+        out[key] = (raw as { value?: unknown }).value;
+      } else {
+        out[key] = raw;
+      }
+    }
+    return out;
   }
 
   private applyStatus(template: Template, status: TemplateStatus) {
