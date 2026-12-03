@@ -4,6 +4,7 @@ import {
   ForbiddenException,
   BadRequestException,
 } from '@nestjs/common';
+import { randomBytes } from 'crypto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Event } from '../entities/event.entity';
@@ -84,8 +85,27 @@ export class EventService {
       .slice(0, 200);
   }
 
+  /** Short opaque suffix so same titles rarely collide (`hoang-lan-k7m2`). */
+  private slugSuffix(size = 4): string {
+    return randomBytes(Math.ceil(size * 0.75))
+      .toString('base64url')
+      .replace(/[^a-z0-9]/gi, '')
+      .toLowerCase()
+      .slice(0, size)
+      .padEnd(size, 'x');
+  }
+
+  /**
+   * Public invite slug = slugified title + random suffix.
+   * Keeps the URL readable while avoiding awkward `-1`, `-2` for common titles.
+   */
+  private async buildEventSlug(title: string, excludeId?: number): Promise<string> {
+    const base = this.slugify(title) || 'event';
+    return this.ensureUniqueSlug(`${base}-${this.slugSuffix()}`, excludeId);
+  }
+
   private async ensureUniqueSlug(base: string, excludeId?: number): Promise<string> {
-    let slug = base || `event-${Date.now()}`;
+    let slug = base || `event-${this.slugSuffix()}`;
     let n = 0;
     while (true) {
       const candidate = n === 0 ? slug : `${slug}-${n}`;
@@ -193,8 +213,7 @@ export class EventService {
   }
 
   async create(userId: number, dto: EventDto): Promise<Event> {
-    const baseSlug = this.slugify(dto.title);
-    const slug = await this.ensureUniqueSlug(baseSlug);
+    const slug = await this.buildEventSlug(dto.title);
 
     let eventData = dto.eventData || {};
 
@@ -233,6 +252,7 @@ export class EventService {
     const entity = this.eventRepository.create({
       userId,
       title: dto.title,
+      slug,
       type: dto.type || TemplateType.EVENT,
       templateId: dto.templateId,
       eventDate: dto.eventDate ? new Date(dto.eventDate) : undefined,
@@ -246,12 +266,10 @@ export class EventService {
 
   async update(id: number, userId: number, dto: Partial<EventDto>, locale: SupportedLocale = 'vi'): Promise<Event> {
     const event = await this.findOneForUser(id, userId, locale);
-    // Slug luôn được sinh từ title (không nhập tay): đổi title → sinh lại slug.
-    if (dto.title !== undefined && dto.title !== event.title) {
-      event.title = dto.title;
-      event.slug = await this.ensureUniqueSlug(this.slugify(dto.title), event.id);
-    } else if (!event.slug) {
-      event.slug = await this.ensureUniqueSlug(this.slugify(event.title), event.id);
+    // Đổi title không đổi slug — giữ link invite đã share.
+    if (dto.title !== undefined) event.title = dto.title;
+    if (!event.slug) {
+      event.slug = await this.buildEventSlug(event.title, event.id);
     }
     if (dto.type !== undefined) event.type = dto.type;
     if (dto.eventDate !== undefined) event.eventDate = dto.eventDate ? new Date(dto.eventDate) : undefined;
@@ -388,10 +406,10 @@ export class EventService {
     }
 
     if (dto.slug !== undefined) {
-      const baseSlug = this.slugify(dto.slug);
-      event.slug = await this.ensureUniqueSlug(baseSlug, event.id);
+      // Custom slug from editor: slugify + uniqueness; no extra suffix so user intent stays readable.
+      event.slug = await this.ensureUniqueSlug(this.slugify(dto.slug) || this.slugify(event.title), event.id);
     } else if (!event.slug) {
-      event.slug = await this.ensureUniqueSlug(this.slugify(event.title), event.id);
+      event.slug = await this.buildEventSlug(event.title, event.id);
     }
 
     const savedEvent = await this.eventRepository.save(event);
@@ -533,7 +551,7 @@ export class EventService {
   async publish(id: number, userId: number, locale: SupportedLocale = 'vi'): Promise<Event> {
     const event = await this.findOneForUser(id, userId, locale);
     if (!event.slug) {
-      event.slug = await this.ensureUniqueSlug(this.slugify(event.title), event.id);
+      event.slug = await this.buildEventSlug(event.title, event.id);
     }
     event.status = EventStatus.PUBLISHED;
     return this.eventRepository.save(event);

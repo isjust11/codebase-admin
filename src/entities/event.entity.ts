@@ -25,7 +25,10 @@ export class Event {
   @JoinColumn({ name: 'templateId' })
   template?: Template;
 
-  /** Public invite slug for React host: GET /public/events/:slug */
+  /**
+   * Public invite slug for React host: GET /public/events/:slug
+   * Format: `{slugified-title}-{4-char-suffix}` e.g. `hoang-lan-k7m2` (unique).
+   */
   @Column({ length: 255, unique: true, nullable: true })
   slug?: string;
 

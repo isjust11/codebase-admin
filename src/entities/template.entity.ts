@@ -31,7 +31,8 @@ export class Template {
   @Column({ type: 'text', nullable: true })
   description?: string;
 
-
+  @Column({nullable: true})
+  templateOrder?: number;
 
   @Column({ nullable: true })
   categoryId?: number;
